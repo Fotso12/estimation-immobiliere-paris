@@ -1,0 +1,11 @@
+etape,lignes
+0. Données brutes,420068
+1. Ventes uniquement,413029
+2. Sans doublons stricts,373654
+3. Lignes de logements dédoublonnées,180979
+"4. Ventes d'un seul logement, sans local commercial",150460
+5. Prix renseigné,150404
+6. Prix >= 10000 €,147782
+7. Surface >= 9 m²,146824
+8. Pièces >= 1,146640
+9. Prix au m² entre 3000 et 30000 €,143396

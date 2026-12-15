@@ -2,7 +2,7 @@
   {
     "version": "v1",
     "date": "2026-12-15T11:26:31",
-    "statut": "en_production",
+    "statut": "archive",
     "periode": [
       "2021-01-04",
       "2025-12-31"
@@ -23,5 +23,32 @@
     },
     "maison_validee": true,
     "motif": "Première version : acceptée."
+  },
+  {
+    "version": "v2",
+    "date": "2026-12-15T12:54:29",
+    "statut": "en_production",
+    "periode": [
+      "2021-01-04",
+      "2026-01-02"
+    ],
+    "n_ventes": 143396,
+    "lots_integres": [
+      "dvf_75_2026-01-01_2026-01-02.csv"
+    ],
+    "metriques_appartement": {
+      "MAE": 105252.1910420695,
+      "RMSE": 225830.99357123274,
+      "R2": 0.8459654665068538,
+      "erreur_mediane_pct": 12.674328697689091
+    },
+    "metriques_maison": {
+      "MAE": 577606.2636034263,
+      "RMSE": 1183524.8313677735,
+      "R2": 0.7954439094157373,
+      "erreur_mediane_pct": 18.901639492564197
+    },
+    "maison_validee": true,
+    "motif": "R² 0.8460 >= 0.8460 - 0.01 (version en production v1) : acceptée."
   }
 ]
