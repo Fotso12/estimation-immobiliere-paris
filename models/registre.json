@@ -1,0 +1,27 @@
+[
+  {
+    "version": "v1",
+    "date": "2026-12-15T11:26:31",
+    "statut": "en_production",
+    "periode": [
+      "2021-01-04",
+      "2025-12-31"
+    ],
+    "n_ventes": 143391,
+    "lots_integres": [],
+    "metriques_appartement": {
+      "MAE": 105251.88180483886,
+      "RMSE": 225833.45734548944,
+      "R2": 0.8459672938927459,
+      "erreur_mediane_pct": 12.674451577869661
+    },
+    "metriques_maison": {
+      "MAE": 577606.2636034263,
+      "RMSE": 1183524.8313677735,
+      "R2": 0.7954439094157373,
+      "erreur_mediane_pct": 18.901639492564197
+    },
+    "maison_validee": true,
+    "motif": "Première version : acceptée."
+  }
+]
