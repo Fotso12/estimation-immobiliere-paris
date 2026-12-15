@@ -5,11 +5,13 @@
 
 | Données | Origine | Dans le dépôt ? |
 |---|---|---|
-| Haute-Vienne 2021 à 2025 | `https://files.data.gouv.fr/geo-dvf/latest/csv/<année>/departements/87.csv.gz`, téléchargé automatiquement par le pipeline puis filtré sur Limoges (code INSEE 87085) | Non (`data/raw/`, ignoré) |
+| Fichiers nationaux de l'édition officielle (2021 2nd semestre à 2025) | Page "Demandes de valeurs foncières géolocalisées" de data.gouv.fr, liens dans `src/config.py` (`SOURCES_BASE`) ; téléchargés par le pipeline, filtrés sur Limoges (code INSEE 87085) | Non (`data/raw/`, ignoré) |
 | Nouveaux lots | Fichiers CSV au format DVF déposés dans `data/incoming/` | Oui |
 
-**Période** : aucune borne fixée à la main. Elle va de la première date disponible dans les données
-de 2021 jusqu'à la dernière date disponible (lots compris).
+**Période** : aucune borne fixée à la main. C'est celle de l'édition officielle (5 années glissantes,
+à partir du 1er juillet 2021), prolongée par les lots, et elle est lue dans les données.
+Le dossier `files.data.gouv.fr/geo-dvf/latest/csv` (fichiers par département) n'est pas utilisé :
+data.gouv.fr le signale comme une archive d'une ancienne livraison.
 
 **Zone** : commune de Limoges, tous codes postaux confondus (87000, 87100, 87280).
 

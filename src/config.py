@@ -12,11 +12,19 @@ DEPARTEMENT = "87"                           # Haute-Vienne
 COMMUNES = ["87085"]                          # code INSEE de Limoges (codes postaux 87000, 87100, 87280)
 VARIABLE_LOCALISATION = "code_postal"         # variable qui décrit la localisation dans le modèle
 
-# --- Période ------------------------------------------------------------------------------------
-# Aucune date de début ni de fin n'est fixée : la période va de la première date disponible
-# dans les données de la première année jusqu'à la dernière date disponible (lots compris).
-ANNEES_BASE = [2021, 2022, 2023, 2024, 2025]  # fichiers téléchargés à chaque exécution
-ANNEE_DEBUT = ANNEES_BASE[0]                  # un lot ne peut pas contenir de dates antérieures
+# --- Période et sources ----------------------------------------------------------------------------
+# Édition officielle de DVF géolocalisées (data.gouv.fr) : un fichier national par année, sur les
+# 5 années glissantes publiées par la DGFiP. Aucune date n'est fixée à la main : la période est
+# celle des fichiers, lue dans les données. Les fichiers suivants (ex. 2026) arrivent sous forme de lots.
+# Liens permanents data.gouv.fr (bouton "Télécharger" de chaque fichier de la page officielle).
+SOURCES_BASE = {
+    "2021-s2": "https://www.data.gouv.fr/api/1/datasets/r/57ec266f-be5f-4daf-a9ce-b3af60391708",
+    "2022": "https://www.data.gouv.fr/api/1/datasets/r/8e32f824-9382-40b3-b0f5-3997aa4c4351",
+    "2023": "https://www.data.gouv.fr/api/1/datasets/r/c7cc1608-2e27-4754-8f59-54391ef363c6",
+    "2024": "https://www.data.gouv.fr/api/1/datasets/r/e7421d40-c719-459c-a942-38d3a0a23fdf",
+    "2025": "https://www.data.gouv.fr/api/1/datasets/r/b3a0c6d2-2a5a-45a3-81a8-9e860caf5e14",
+}
+ANNEE_DEBUT = 2021                            # un lot ne peut pas contenir de dates antérieures
 
 # --- Chemins -------------------------------------------------------------------------------------
 RACINE = Path(__file__).resolve().parents[1]
@@ -26,9 +34,6 @@ ARCHIVE = RACINE / "data" / "archive"         # lots déjà intégrés
 MODELS = RACINE / "models"                    # modèles versionnés + registre
 REGISTRE = MODELS / "registre.json"
 RUNS = RACINE / "reports" / "runs"            # un rapport par exécution
-
-# --- Source des données de base ---------------------------------------------------------------
-URL_DVF = "https://files.data.gouv.fr/geo-dvf/latest/csv/{annee}/departements/{dep}.csv.gz"
 
 # Colonnes attendues dans tout fichier DVF géolocalisé (schéma contrôlé en qualité)
 COLONNES_DVF = [

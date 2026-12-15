@@ -27,8 +27,8 @@ localisation et de l'année de vente.
    automatiquement toute la chaîne et produit une nouvelle version du modèle.
 
 ## Données
-DVF géolocalisées (data.gouv.fr), commune de Limoges (code INSEE 87085), de la première date
-disponible en 2021 à la dernière date disponible en 2026. Voir [`data/README.md`](data/README.md).
+DVF géolocalisées, édition officielle (data.gouv.fr), commune de Limoges (code INSEE 87085) :
+les 5 années glissantes publiées (à partir de juillet 2021), prolongées par les nouveaux lots. Voir [`data/README.md`](data/README.md).
 
 ## Pipeline automatisé
 
@@ -36,7 +36,7 @@ disponible en 2021 à la dernière date disponible en 2026. Voir [`data/README.m
 Nouveau lot poussé dans data/incoming/   (ou bouton "Run workflow" dans l'onglet Actions)
         │
         ▼  GitHub Actions
-1. Ingestion      DVF Haute-Vienne 2021-2025 (téléchargé), filtré sur Limoges + lots archivés + nouveaux lots
+1. Ingestion      fichiers nationaux officiels (filtrés sur Limoges) + lots archivés + nouveaux lots
 2. Qualité        schéma, commune, dates, prix manquants  →  ARRÊT si échec
 3. Préparation    ventes d'un seul logement, nettoyage, variables
 4. Modélisation   régression linéaire, Ridge (L2), Lasso (L1)

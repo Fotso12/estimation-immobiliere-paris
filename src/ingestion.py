@@ -8,20 +8,30 @@ from . import config as cfg
 
 
 def telecharger_base():
-    """Télécharge les fichiers DVF du département (années de base) s'ils ne sont pas déjà présents."""
+    """Pour chaque fichier national de base : téléchargement, extraction de la zone étudiée,
+    puis suppression du fichier national (volumineux). Renvoie la liste des extraits.
+
+    Les extraits sont conservés dans data/raw/ (et dans le cache de GitHub Actions) :
+    les exécutions suivantes ne retéléchargent rien.
+    """
     cfg.DATA_RAW.mkdir(parents=True, exist_ok=True)
-    chemins = []
-    for annee in cfg.ANNEES_BASE:
-        chemin = cfg.DATA_RAW / f"dvf_{cfg.DEPARTEMENT}_{annee}.csv.gz"
-        if not chemin.exists():
-            url = cfg.URL_DVF.format(annee=annee, dep=cfg.DEPARTEMENT)
-            with requests.get(url, stream=True, timeout=300) as r:
+    extraits = []
+    for nom, url in cfg.SOURCES_BASE.items():
+        extrait = cfg.DATA_RAW / f"{cfg.ZONE.lower()}_{nom}.csv"
+        if not extrait.exists():
+            national = cfg.DATA_RAW / f"full-{nom}.csv.gz"
+            with requests.get(url, stream=True, timeout=600) as r:
                 r.raise_for_status()
-                with open(chemin, "wb") as f:
+                with open(national, "wb") as f:
                     for morceau in r.iter_content(1 << 20):
                         f.write(morceau)
-        chemins.append(chemin)
-    return chemins
+            # Lecture par paquets : un fichier national contient plusieurs millions de lignes
+            paquets = [filtrer_zone(p) for p in pd.read_csv(
+                national, dtype={c: str for c in cfg.CODES_TEXTE}, low_memory=False, chunksize=200_000)]
+            pd.concat(paquets, ignore_index=True).to_csv(extrait, index=False)
+            national.unlink()
+        extraits.append(extrait)
+    return extraits
 
 
 def convertir_numeriques(df):
@@ -57,8 +67,7 @@ def charger_donnees():
     Renvoie (df, nouveaux_lots) où nouveaux_lots est une liste de (chemin, DataFrame brut)
     destinée aux contrôles qualité.
     """
-    # Fichiers départementaux : on ne garde que les communes de la zone étudiée
-    morceaux = [filtrer_zone(lire_dvf(p)) for p in telecharger_base()]
+    morceaux = [lire_dvf(p) for p in telecharger_base()]        # extraits déjà limités à la zone
     morceaux += [lire_dvf(p) for p in lister_lots(cfg.ARCHIVE)]
     nouveaux = [(p, lire_dvf(p)) for p in lister_lots(cfg.INCOMING)]
     morceaux += [d for _, d in nouveaux]
