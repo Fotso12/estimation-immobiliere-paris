@@ -12,6 +12,16 @@ __pycache__/
 # Notebooks
 .ipynb_checkpoints/
 
+# Éditeurs et systèmes d'exploitation
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Variables d'environnement locales
+.env
+
 # Les lots compressés restent versionnés
 !data/incoming/*.csv.gz
 !data/archive/*.csv.gz
