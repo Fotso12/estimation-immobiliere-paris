@@ -1,0 +1,11 @@
+# Pipeline (versions figées pour des résultats reproductibles)
+pandas==2.2.3
+numpy==2.1.3
+scikit-learn==1.6.1
+joblib==1.4.2
+requests==2.32.3
+pytest==8.3.4
+
+# Notebook (exploration et graphiques)
+matplotlib==3.9.2
+seaborn==0.13.2

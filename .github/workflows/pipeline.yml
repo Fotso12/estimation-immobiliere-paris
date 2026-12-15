@@ -1,0 +1,71 @@
+name: Pipeline ML - estimation immobilière Paris
+
+# Déclencheurs :
+# - un nouveau lot déposé dans data/incoming/ sur la branche main ;
+# - le bouton "Run workflow" de l'onglet Actions (exécution manuelle).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/incoming/**"
+  workflow_dispatch:
+
+# Le pipeline enregistre lui-même ses résultats (modèles, rapports) dans le dépôt
+permissions:
+  contents: write
+
+# Deux exécutions ne tournent jamais en même temps (le registre des modèles resterait cohérent)
+concurrency:
+  group: pipeline-ml
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Réutiliser les fichiers DVF déjà téléchargés (cache)
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: dvf-75-2021-2025
+
+      - name: Tests automatiques
+        run: python -m pytest -q
+
+      - name: Exécuter le pipeline
+        run: python -m src.pipeline
+
+      - name: Enregistrer les résultats dans le dépôt
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- models reports data
+          if git diff --cached --quiet; then
+            echo "Aucun résultat à enregistrer."
+          else
+            git commit -m "Pipeline : résultats du run du $(date +'%Y-%m-%d %H:%M')"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Publier le rapport du run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-pipeline
+          path: reports/runs/

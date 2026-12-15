@@ -1,0 +1,17 @@
+# Données brutes : volumineuses et téléchargées automatiquement
+data/raw/
+*.csv.gz
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Les lots compressés restent versionnés
+!data/incoming/*.csv.gz
+!data/archive/*.csv.gz
