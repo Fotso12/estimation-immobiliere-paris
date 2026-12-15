@@ -59,6 +59,6 @@ def charger_donnees():
 
     df = pd.concat(morceaux, ignore_index=True)
     df["date_mutation"] = pd.to_datetime(df["date_mutation"], errors="coerce")
-    # Un lot peut recouvrir des données déjà présentes : on retire les lignes identiques
-    df = df.drop_duplicates(subset=[c for c in df.columns if c != "source"])
+    # Les doublons (y compris un lot qui recouvre des données déjà présentes) sont retirés
+    # à l'étape de préparation, pour qu'ils apparaissent dans le journal de nettoyage
     return df, nouveaux
