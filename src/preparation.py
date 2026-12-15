@@ -45,6 +45,8 @@ def preparer(df):
     c["prix_m2"] = c["valeur_fonciere"] / c["surface_reelle_bati"]
     c = c[c["prix_m2"].between(cfg.PRIX_M2_MIN, cfg.PRIX_M2_MAX)]
     noter(f"9. Prix au m² entre {cfg.PRIX_M2_MIN} et {cfg.PRIX_M2_MAX} €", c)
+    c = c[c[cfg.VARIABLE_LOCALISATION].notna()]
+    noter(f"10. Localisation ({cfg.VARIABLE_LOCALISATION}) renseignée", c)
 
     # --- Construct Data ---
     c["surface_terrain"] = c["surface_terrain"].fillna(0)
@@ -52,25 +54,28 @@ def preparer(df):
     c["log_prix"] = np.log(c["valeur_fonciere"])
     c["log_surface"] = np.log(c["surface_reelle_bati"])
     c["log_terrain"] = np.log1p(c["surface_terrain"])
-    c["arrondissement"] = c["code_commune"].astype(str).str[-2:].astype(int)
+    c["localisation"] = c[cfg.VARIABLE_LOCALISATION].astype(str)
     c["annee"] = c["date_mutation"].dt.year
 
     colonnes = ["id_mutation", "date_mutation", "type_local", "valeur_fonciere", "log_prix",
                 "surface_reelle_bati", "log_surface", "nombre_pieces_principales",
-                "nombre_lots", "log_terrain", "arrondissement", "annee"]
+                "nombre_lots", "log_terrain", "localisation", "annee"]
     propre = c[colonnes].reset_index(drop=True)
     return propre, pd.DataFrame(journal, columns=["etape", "lignes"])
 
 
 def regrouper_annees(propre):
-    """Rattache chaque année trop peu représentée (< MIN_VENTES_ANNEE) à l'année précédente.
+    """Rattache chaque année trop peu représentée à l'année précédente.
 
-    Exemple : quelques jours de 2026 sont rattachés à 2025. Renvoie (propre, correspondance).
+    Seuil : PART_MIN_ANNEE x le nombre de ventes d'une année médiane. Exemple : quelques jours
+    d'une nouvelle année forment une catégorie trop petite et sont rattachés à l'année d'avant.
+    Renvoie (propre, correspondance).
     """
     effectifs = propre["annee"].value_counts().sort_index()
+    seuil = cfg.PART_MIN_ANNEE * effectifs.median()
     correspondance, courante = {}, None
     for annee, n in effectifs.items():
-        if n >= cfg.MIN_VENTES_ANNEE or courante is None:
+        if n >= seuil or courante is None:
             courante = annee
         correspondance[int(annee)] = int(courante)
     propre = propre.copy()
@@ -78,13 +83,19 @@ def regrouper_annees(propre):
     return propre, correspondance
 
 
+def references(data):
+    """Modalités de référence : la localisation la plus fréquente et la première année."""
+    return {"localisation": str(data["localisation"].value_counts().idxmax()),
+            "annee": int(data["annee_modele"].min())}
+
+
 def formater(data, type_bien):
-    """Sous-ensemble d'un type de bien -> (X, y), indicatrices avec références fixées."""
+    """Sous-ensemble d'un type de bien -> (X, y, références), indicatrices sans la référence."""
     num = ["log_surface", "nombre_pieces_principales", "nombre_lots"]
     if type_bien == "Maison":
         num.append("log_terrain")
-    X = pd.get_dummies(data[num + ["arrondissement", "annee_modele"]],
-                       columns=["arrondissement", "annee_modele"], prefix=["arr", "an"], dtype=int)
-    references = [f"arr_{cfg.REF_ARRONDISSEMENT[type_bien]}", f"an_{cfg.REF_ANNEE}"]
-    X = X.drop(columns=[r for r in references if r in X.columns])
-    return X, data["log_prix"]
+    refs = references(data)
+    X = pd.get_dummies(data[num + ["localisation", "annee_modele"]],
+                       columns=["localisation", "annee_modele"], prefix=["loc", "an"], dtype=int)
+    X = X.drop(columns=[f"loc_{refs['localisation']}", f"an_{refs['annee']}"], errors="ignore")
+    return X, data["log_prix"], refs

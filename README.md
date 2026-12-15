@@ -1,19 +1,24 @@
-# Estimation du prix immobilier à Paris
+# Estimation du prix immobilier à Limoges
 
-Projet de machine learning : un modèle qui estime le prix de vente d'un logement à Paris à partir de sa
-surface, de son nombre de pièces, de son arrondissement et de l'année de vente.
+Projet de machine learning : un modèle qui estime le prix de vente d'un logement à Limoges
+(codes postaux 87000, 87100, 87280) à partir de sa surface, de son nombre de pièces, de sa
+localisation et de l'année de vente.
 
 **Groupe** : [noms]
 **Cours** : Structuring & Management of a ML project
 
+> **Version Paris** : le travail réalisé initialement sur Paris (notebook, pipeline, versions v1 et v2)
+> est conservé intact dans la branche [`paris`](../../tree/paris).
+
 ## Démarche
-1. **Itération 1 - CRISP-DM** (`notebooks/`) : Business Understanding, Data Understanding,
+1. **Itération CRISP-DM** (`notebooks/`) : Business Understanding, Data Understanding,
    Data Preparation, Modeling (régression linéaire, benchmark Ridge L2 / Lasso L1), Evaluation.
 2. **Pipeline automatisé** (`src/`, `.github/workflows/`) : chaque nouveau lot de données relance
    automatiquement toute la chaîne et produit une nouvelle version du modèle.
 
 ## Données
-DVF géolocalisées (data.gouv.fr), Paris, à partir du 02/01/2021. Voir [`data/README.md`](data/README.md).
+DVF géolocalisées (data.gouv.fr), commune de Limoges (code INSEE 87085), de la première date
+disponible en 2021 à la dernière date disponible en 2026. Voir [`data/README.md`](data/README.md).
 
 ## Pipeline automatisé
 
@@ -21,9 +26,9 @@ DVF géolocalisées (data.gouv.fr), Paris, à partir du 02/01/2021. Voir [`data/
 Nouveau lot poussé dans data/incoming/   (ou bouton "Run workflow" dans l'onglet Actions)
         │
         ▼  GitHub Actions
-1. Ingestion      DVF Paris 2021-2025 (téléchargé) + lots archivés + nouveaux lots
-2. Qualité        schéma, département, dates, prix manquants  →  ARRÊT si échec
-3. Préparation    ventes d'un seul logement, nettoyage, variables (règles du notebook)
+1. Ingestion      DVF Haute-Vienne 2021-2025 (téléchargé), filtré sur Limoges + lots archivés + nouveaux lots
+2. Qualité        schéma, commune, dates, prix manquants  →  ARRÊT si échec
+3. Préparation    ventes d'un seul logement, nettoyage, variables
 4. Modélisation   régression linéaire, Ridge (L2), Lasso (L1)
 5. Évaluation     référence naïve, critères de réussite, choix du modèle
 6. Versionnement  models/vN/ + registre ; décision par rapport à la version en production
@@ -35,23 +40,25 @@ Commit automatique : models/, reports/runs/, lot déplacé dans data/archive/
 **Règles**
 | Règle | Valeur |
 |---|---|
-| Contrôles bloquants d'un lot | colonnes DVF complètes, département 75, dates lisibles et postérieures au 02/01/2021, prix manquants ≤ 5 % |
+| Zone | commune de Limoges (87085) ; localisation dans le modèle : code postal |
+| Contrôles bloquants d'un lot | colonnes DVF complètes, commune de Limoges, dates lisibles (pas avant 2021 ni dans le futur), prix manquants ≤ 5 % |
+| Seuils de nettoyage | fixés à partir de l'analyse exploratoire de Limoges (`src/config.py`) ; le pipeline refuse de tourner tant qu'ils ne sont pas validés |
 | Découpage train / test | 80 / 20, **stable** : chaque vente garde son affectation d'un run à l'autre |
 | Choix du modèle | le plus simple, sauf si Ridge ou Lasso réduit le RMSE d'au moins 1 % |
 | Critères de réussite | R² ≥ 0,70, erreur relative médiane ≤ 20 %, meilleur que la référence naïve |
 | Acceptation d'une nouvelle version | R² appartements ≥ R² de la version en production - 0,01 |
-| Années peu représentées | une année avec moins de 1 000 ventes est rattachée à l'année précédente |
+| Années peu représentées | rattachées à l'année précédente (moins de 10 % des ventes d'une année médiane) |
 
-Tous les paramètres sont dans [`src/config.py`](src/config.py).
+Tous les paramètres, y compris la ville étudiée, sont dans [`src/config.py`](src/config.py).
 
-**Suivre les versions** : [`models/registre.json`](models/registre.json) (historique, métriques, statut)
+**Suivre les versions** : `models/registre.json` (historique, métriques, statut)
 et `reports/runs/<date>_<version>/resume.md` (rapport de chaque exécution).
 
 ## Utilisation
 **Ajouter des données** : déposer un lot au format DVF dans `data/incoming/` sur la branche `main`
-(voir `data/README.md` pour créer un lot). Le pipeline démarre seul.
+(voir `data/README.md`). Le pipeline démarre seul.
 
-**Lancer manuellement** : onglet **Actions** → *Pipeline ML - estimation immobilière Paris* → **Run workflow**.
+**Lancer manuellement** : onglet **Actions** → *Pipeline ML - estimation immobilière* → **Run workflow**.
 
 **En local ou dans Colab** :
 ```
@@ -63,7 +70,7 @@ python -m src.pipeline
 ## Structure
 ```
 .github/workflows/pipeline.yml   déclencheur GitHub Actions
-notebooks/                       itération 1 CRISP-DM
+notebooks/                       analyse CRISP-DM
 src/                             code du pipeline (config, ingestion, qualite, preparation,
                                  modelisation, evaluation, pipeline)
 scripts/                         création de lots (extraction, lot synthétique)

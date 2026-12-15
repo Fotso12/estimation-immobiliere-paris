@@ -20,10 +20,10 @@ def metriques(prix_reel, prix_predit):
 
 
 def referentiel_naif(train, test):
-    """Prix au m² médian de l'arrondissement (train) x surface du bien."""
+    """Prix au m² médian de la localisation (train) x surface du bien."""
     prix_m2 = train["valeur_fonciere"] / train["surface_reelle_bati"]
-    mediane = prix_m2.groupby(train["arrondissement"]).median()
-    m2 = test["arrondissement"].map(mediane).fillna(prix_m2.median())
+    mediane = prix_m2.groupby(train["localisation"]).median()
+    m2 = test["localisation"].map(mediane).fillna(prix_m2.median())
     return m2 * test["surface_reelle_bati"]
 
 

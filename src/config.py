@@ -1,12 +1,24 @@
-"""Paramètres du pipeline : chemins, sources, seuils et règles de décision.
+"""Paramètres du pipeline : zone étudiée, chemins, sources, seuils et règles de décision.
 
-Toute évolution du projet (période, seuils, règles) se fait dans ce fichier uniquement.
+Toute évolution du projet (ville, période, seuils, règles) se fait dans ce fichier uniquement.
 """
 from pathlib import Path
 
 import numpy as np
 
-# --- Chemins -------------------------------------------------------------------------------
+# --- Zone étudiée ------------------------------------------------------------------------------
+ZONE = "Limoges"
+DEPARTEMENT = "87"                           # Haute-Vienne
+COMMUNES = ["87085"]                          # code INSEE de Limoges (codes postaux 87000, 87100, 87280)
+VARIABLE_LOCALISATION = "code_postal"         # variable qui décrit la localisation dans le modèle
+
+# --- Période ------------------------------------------------------------------------------------
+# Aucune date de début ni de fin n'est fixée : la période va de la première date disponible
+# dans les données de la première année jusqu'à la dernière date disponible (lots compris).
+ANNEES_BASE = [2021, 2022, 2023, 2024, 2025]  # fichiers téléchargés à chaque exécution
+ANNEE_DEBUT = ANNEES_BASE[0]                  # un lot ne peut pas contenir de dates antérieures
+
+# --- Chemins -------------------------------------------------------------------------------------
 RACINE = Path(__file__).resolve().parents[1]
 DATA_RAW = RACINE / "data" / "raw"            # DVF téléchargé pendant le run (non versionné)
 INCOMING = RACINE / "data" / "incoming"       # nouveaux lots : un dépôt ici déclenche le pipeline
@@ -17,9 +29,6 @@ RUNS = RACINE / "reports" / "runs"            # un rapport par exécution
 
 # --- Source des données de base ---------------------------------------------------------------
 URL_DVF = "https://files.data.gouv.fr/geo-dvf/latest/csv/{annee}/departements/{dep}.csv.gz"
-DEPARTEMENT = "75"
-ANNEES_BASE = [2021, 2022, 2023, 2024, 2025]
-DATE_DEBUT = "2021-01-02"                     # première date de la période étudiée
 
 # Colonnes attendues dans tout fichier DVF géolocalisé (schéma contrôlé en qualité)
 COLONNES_DVF = [
@@ -38,22 +47,25 @@ COLONNES_DVF = [
 CODES_TEXTE = ["id_mutation", "code_postal", "code_commune", "code_departement", "id_parcelle",
                "ancien_code_commune", "lot1_numero", "lot2_numero", "lot3_numero",
                "lot4_numero", "lot5_numero"]
-
 # Colonnes numériques (converties en nombres à la lecture ; texte invalide -> vide)
 COLONNES_NUMERIQUES = ["valeur_fonciere", "surface_reelle_bati", "nombre_pieces_principales",
                        "surface_terrain", "nombre_lots", "longitude", "latitude"]
 
-# --- Règles de préparation (justifiées en phase 2 du notebook) -----------------------------------
+# --- Règles de préparation ------------------------------------------------------------------------
+# Les seuils de prix dépendent du marché local : ils doivent être fixés à partir de
+# l'analyse exploratoire (phase 2 du notebook) de la zone étudiée.
+# Tant que SEUILS_VALIDES vaut False, le pipeline refuse de s'exécuter.
+SEUILS_VALIDES = False
 TYPES = ["Appartement", "Maison"]
-PRIX_MIN = 10_000                 # ventes symboliques en dessous
-SURFACE_MIN = 9                   # surface minimale légale d'un logement (m²)
-PIECES_MIN = 1                    # un logement à 0 pièce est une erreur de saisie
-PRIX_M2_MIN, PRIX_M2_MAX = 3_000, 30_000   # bornes de marché à Paris (€/m²)
+PRIX_MIN = 10_000                 # à confirmer par l'EDA de Limoges
+SURFACE_MIN = 9                   # surface minimale légale d'un logement (m²), valable partout
+PIECES_MIN = 1                    # un logement à 0 pièce est une erreur de saisie, valable partout
+PRIX_M2_MIN, PRIX_M2_MAX = 300, 6_000   # PROVISOIRE : à fixer par l'EDA de Limoges (€/m²)
 
-# Références des variables indicatrices (catégorie retirée)
-REF_ARRONDISSEMENT = {"Appartement": 1, "Maison": 16}   # 16e : arrondissement le plus représenté pour les maisons
-REF_ANNEE = 2021
-MIN_VENTES_ANNEE = 1_000          # une année avec moins de ventes est rattachée à l'année précédente
+# Références des variables indicatrices : la modalité la plus fréquente de chaque type de bien
+# (choisie automatiquement) et la première année des données.
+PART_MIN_ANNEE = 0.10             # une année avec moins de 10 % des ventes d'une année médiane
+                                  # est rattachée à l'année précédente (catégorie trop petite)
 
 # --- Protocole de test et modèles ---------------------------------------------------------------
 TEST_SIZE = 0.2

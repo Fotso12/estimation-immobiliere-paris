@@ -42,6 +42,11 @@ def est_dans_test(id_mutation):
 
 def main():
     debut = time.time()
+    if not cfg.SEUILS_VALIDES:
+        log(f"ARRÊT : les seuils de nettoyage de la zone {cfg.ZONE} ne sont pas encore validés "
+            "(SEUILS_VALIDES = False dans src/config.py). Les fixer à partir de l'analyse "
+            "exploratoire du notebook, puis passer SEUILS_VALIDES à True.")
+        return 1
     registre = lire_registre()
     version = f"v{len(registre) + 1}"
     dossier_run = cfg.RUNS / f"{datetime.now():%Y-%m-%d_%H%M%S}_{version}"
@@ -87,7 +92,7 @@ def main():
     benchmark, resume_types, artefacts = [], {}, {}
     for type_bien in cfg.TYPES:
         sous = propre[propre["type_local"] == type_bien]
-        X, y = formater(sous, type_bien)
+        X, y, refs = formater(sous, type_bien)
         test = est_dans_test(sous["id_mutation"])
         X_tr, X_te, y_tr, y_te = X[~test], X[test], y[~test], y[test]
         modeles = entrainer(X_tr, y_tr)
@@ -100,6 +105,7 @@ def main():
             "n_ventes": int(len(sous)), "n_train": int(len(X_tr)), "n_test": int(len(X_te)),
             "modele_retenu": retenu, "criteres_atteints": valide, "detail_criteres": detail,
             "metriques": resultats[retenu], **parametres(modeles), "variables": list(X.columns),
+            "references": refs,
         }
         artefacts[type_bien] = modeles[retenu]
         m = resultats[retenu]
@@ -122,6 +128,10 @@ def main():
                            | {p.name for p, _ in nouveaux_lots})
     metadata = {
         "version": version, "date": datetime.now().isoformat(timespec="seconds"),
+        "zone": {"nom": cfg.ZONE, "departement": cfg.DEPARTEMENT, "communes": cfg.COMMUNES,
+                 "localisation": cfg.VARIABLE_LOCALISATION},
+        "seuils": {"prix_min": cfg.PRIX_MIN, "surface_min": cfg.SURFACE_MIN,
+                   "pieces_min": cfg.PIECES_MIN, "prix_m2": [cfg.PRIX_M2_MIN, cfg.PRIX_M2_MAX]},
         "statut": "en_production" if accepte else "rejete", "motif": motif,
         "periode": periode, "lots_integres": lots_integres,
         "regroupement_annees": correspondance_annees, "types": resume_types,
@@ -131,7 +141,7 @@ def main():
     if accepte and production is not None:
         production["statut"] = "archive"
     registre.append({
-        "version": version, "date": metadata["date"], "statut": metadata["statut"],
+        "version": version, "date": metadata["date"], "zone": cfg.ZONE, "statut": metadata["statut"],
         "periode": periode, "n_ventes": int(len(propre)), "lots_integres": lots_integres,
         "metriques_appartement": resume_types["Appartement"]["metriques"],
         "metriques_maison": resume_types["Maison"]["metriques"],
@@ -156,7 +166,7 @@ def main():
 
 def rediger_resume(version, metadata, production, motif, duree):
     """Résumé lisible du run (Markdown)."""
-    lignes = [f"# Run du pipeline : {version}", "",
+    lignes = [f"# Run du pipeline : {version} ({metadata['zone']['nom']})", "",
               f"- Date : {metadata['date']}  |  Durée : {duree:.0f} s",
               f"- Période des données : {metadata['periode'][0]} → {metadata['periode'][1]}",
               f"- Lots intégrés : {', '.join(metadata['lots_integres']) or 'aucun'}",

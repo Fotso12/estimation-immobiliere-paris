@@ -24,18 +24,19 @@ def verifier_lot(df, nom):
             "OK" if not manquantes else f"colonnes manquantes : {manquantes}")
 
     if not manquantes:
-        # 2) Département
-        hors_zone = (df["code_departement"].astype(str).str.zfill(2) != cfg.DEPARTEMENT).sum()
-        ajouter("Département = " + cfg.DEPARTEMENT, hors_zone == 0, f"{hors_zone} ligne(s) hors zone")
+        # 2) Zone : toutes les lignes doivent appartenir aux communes étudiées
+        hors_zone = (~df["code_commune"].astype(str).isin(cfg.COMMUNES)).sum()
+        ajouter(f"Zone = {cfg.ZONE} (communes {', '.join(cfg.COMMUNES)})", hors_zone == 0,
+                f"{hors_zone} ligne(s) hors zone")
 
         # 3) Dates valides et dans la période
         dates = pd.to_datetime(df["date_mutation"], errors="coerce")
         invalides = dates.isna().sum()
-        hors_periode = ((dates < pd.Timestamp(cfg.DATE_DEBUT))
+        hors_periode = ((dates < pd.Timestamp(f"{cfg.ANNEE_DEBUT}-01-01"))
                         | (dates > pd.Timestamp(date.today()))).sum()
         ajouter("Dates lisibles", invalides == 0, f"{invalides} date(s) illisible(s)")
         ajouter("Dates dans la période", hors_periode == 0,
-                f"{hors_periode} date(s) avant {cfg.DATE_DEBUT} ou dans le futur")
+                f"{hors_periode} date(s) avant {cfg.ANNEE_DEBUT} ou dans le futur")
 
         # 4) Prix manquants sur les ventes
         ventes = df[df["nature_mutation"] == "Vente"]
@@ -63,4 +64,5 @@ def bilan_global(df):
         "part_doublons_stricts": round(df.drop(columns="source").duplicated().sum() / max(len(df), 1), 4),
         "part_prix_inferieur_seuil": round((logements["valeur_fonciere"] < cfg.PRIX_MIN).sum() / n, 4),
         "part_prix_m2_hors_bornes": round((~prix_m2.between(cfg.PRIX_M2_MIN, cfg.PRIX_M2_MAX)).sum() / n, 4),
+        "repartition_localisation": logements[cfg.VARIABLE_LOCALISATION].astype(str).value_counts().to_dict(),
     }

@@ -8,7 +8,8 @@ from src.qualite import verifier_lot
 def lot_valide():
     ligne = {c: None for c in cfg.COLONNES_DVF}
     ligne.update({"id_mutation": "2026-1", "date_mutation": "2026-01-02", "nature_mutation": "Vente",
-                  "valeur_fonciere": 400_000.0, "code_departement": "75"})
+                  "valeur_fonciere": 150_000.0, "code_departement": cfg.DEPARTEMENT,
+                  "code_commune": cfg.COMMUNES[0], "code_postal": "87000"})
     return pd.DataFrame([ligne])
 
 
@@ -23,15 +24,15 @@ def test_colonne_manquante_rejetee():
     assert "valeur_fonciere" in rapport["controles"][0]["detail"]
 
 
-def test_autre_departement_rejete():
+def test_autre_commune_rejetee():
     lot = lot_valide()
-    lot["code_departement"] = "92"
+    lot["code_commune"] = "87154"                 # une autre commune de la Haute-Vienne
     assert not verifier_lot(lot, "test")[0]
 
 
 def test_date_hors_periode_rejetee():
     lot = lot_valide()
-    lot["date_mutation"] = "2019-05-01"
+    lot["date_mutation"] = f"{cfg.ANNEE_DEBUT - 2}-05-01"
     assert not verifier_lot(lot, "test")[0]
 
 

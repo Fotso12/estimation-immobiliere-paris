@@ -17,7 +17,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import config as cfg  # noqa: E402
-from src.ingestion import telecharger_base  # noqa: E402
+from src.ingestion import filtrer_zone, telecharger_base  # noqa: E402
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
     rng = np.random.default_rng(args.graine)
 
     source = telecharger_base()[-1]                         # dernière année disponible
-    df = pd.read_csv(source, dtype={c: str for c in cfg.CODES_TEXTE}, low_memory=False)
+    df = filtrer_zone(pd.read_csv(source, dtype={c: str for c in cfg.CODES_TEXTE}, low_memory=False))
     ids = rng.choice(df["id_mutation"].unique(), size=args.ventes, replace=False)
     lot = df[df["id_mutation"].isin(ids)].copy()
 
@@ -42,7 +42,7 @@ def main():
     lot["id_mutation"] = "SYN-" + lot["id_mutation"]
 
     cfg.INCOMING.mkdir(parents=True, exist_ok=True)
-    sortie = cfg.INCOMING / f"lot_synthetique_{args.debut}_{args.fin}.csv"
+    sortie = cfg.INCOMING / f"lot_synthetique_{cfg.ZONE.lower()}_{args.debut}_{args.fin}.csv"
     lot.to_csv(sortie, index=False)
     print(f"{len(lot)} lignes ({args.ventes} ventes) écrites dans {sortie}")
 

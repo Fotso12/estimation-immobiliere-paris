@@ -1,4 +1,4 @@
-name: Pipeline ML - estimation immobilière Paris
+name: Pipeline ML - estimation immobilière
 
 # Déclencheurs :
 # - un nouveau lot déposé dans data/incoming/ sur la branche main ;
@@ -42,7 +42,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/raw
-          key: dvf-75-2021-2025
+          key: dvf-87-2021-2025
 
       - name: Tests automatiques
         run: python -m pytest -q

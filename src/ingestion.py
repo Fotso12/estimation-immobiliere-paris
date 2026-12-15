@@ -8,7 +8,7 @@ from . import config as cfg
 
 
 def telecharger_base():
-    """Télécharge les fichiers DVF de Paris (2021-2025) s'ils ne sont pas déjà présents."""
+    """Télécharge les fichiers DVF du département (années de base) s'ils ne sont pas déjà présents."""
     cfg.DATA_RAW.mkdir(parents=True, exist_ok=True)
     chemins = []
     for annee in cfg.ANNEES_BASE:
@@ -41,6 +41,11 @@ def lire_dvf(chemin):
     return df
 
 
+def filtrer_zone(df):
+    """Garde uniquement les lignes des communes de la zone étudiée (config.COMMUNES)."""
+    return df[df["code_commune"].astype(str).isin(cfg.COMMUNES)]
+
+
 def lister_lots(dossier):
     """Liste les fichiers de lots (csv ou csv.gz) d'un dossier, triés par nom."""
     return sorted(p for p in Path(dossier).glob("*.csv*") if p.is_file())
@@ -52,7 +57,8 @@ def charger_donnees():
     Renvoie (df, nouveaux_lots) où nouveaux_lots est une liste de (chemin, DataFrame brut)
     destinée aux contrôles qualité.
     """
-    morceaux = [lire_dvf(p) for p in telecharger_base()]
+    # Fichiers départementaux : on ne garde que les communes de la zone étudiée
+    morceaux = [filtrer_zone(lire_dvf(p)) for p in telecharger_base()]
     morceaux += [lire_dvf(p) for p in lister_lots(cfg.ARCHIVE)]
     nouveaux = [(p, lire_dvf(p)) for p in lister_lots(cfg.INCOMING)]
     morceaux += [d for _, d in nouveaux]
