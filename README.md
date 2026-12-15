@@ -7,6 +7,16 @@ localisation et de l'année de vente.
 **Groupe** : [noms]
 **Cours** : Structuring & Management of a ML project
 
+## Accès rapide
+| Contenu | Lien |
+|---|---|
+| Notebook Limoges (lecture sur GitHub) | [notebooks/Projet_Estimation_Immobiliere_Limoges.ipynb](notebooks/Projet_Estimation_Immobiliere_Limoges.ipynb) |
+| Notebook Limoges (lecture, affichage plus rapide) | [nbviewer](https://nbviewer.org/github/Fotso12/estimation-immobiliere-paris/blob/main/notebooks/Projet_Estimation_Immobiliere_Limoges.ipynb) |
+| Notebook Limoges (exécution dans Google Colab) | [Ouvrir dans Colab](https://colab.research.google.com/github/Fotso12/estimation-immobiliere-paris/blob/main/notebooks/Projet_Estimation_Immobiliere_Limoges.ipynb) |
+| Exécutions du pipeline (GitHub Actions) | [onglet Actions](../../actions) |
+| Historique des versions du modèle | [models/](models/) |
+| Rapports des exécutions | [reports/runs/](reports/runs/) |
+
 > **Version Paris** : le travail réalisé initialement sur Paris (notebook, pipeline, versions v1 et v2)
 > est conservé intact dans la branche [`paris`](../../tree/paris).
 
