@@ -77,9 +77,22 @@ python -m pytest -q
 python -m src.pipeline
 ```
 
+## Tests
+Les tests (`tests/`) vérifient les règles du pipeline sans télécharger de données :
+
+| Fichier | Ce qui est vérifié |
+|---|---|
+| `test_qualite.py` | contrôles bloquants d'un lot (schéma, commune, dates, prix manquants) |
+| `test_preparation.py` | nettoyage, une ligne par vente, regroupement des années rares, modalités de référence |
+| `test_evaluation.py` | métriques, référence naïve, choix du modèle, critères de réussite, règle d'acceptation |
+
+Ils sont lancés automatiquement à chaque modification de `src/` ou `tests/` (workflow
+*Tests automatiques*) et avant chaque exécution du pipeline. En local : `python -m pytest -q`.
+
 ## Structure
 ```
-.github/workflows/pipeline.yml   déclencheur GitHub Actions
+.github/workflows/pipeline.yml   déclencheur GitHub Actions (pipeline)
+.github/workflows/tests.yml      tests à chaque modification du code
 notebooks/                       analyse CRISP-DM
 src/                             code du pipeline (config, ingestion, qualite, preparation,
                                  modelisation, evaluation, pipeline)
