@@ -52,15 +52,16 @@ COLONNES_NUMERIQUES = ["valeur_fonciere", "surface_reelle_bati", "nombre_pieces_
                        "surface_terrain", "nombre_lots", "longitude", "latitude"]
 
 # --- Règles de préparation ------------------------------------------------------------------------
-# Les seuils de prix dépendent du marché local : ils doivent être fixés à partir de
-# l'analyse exploratoire (phase 2 du notebook) de la zone étudiée.
+# Les seuils de prix dépendent du marché local : ils sont fixés à partir de l'analyse
+# exploratoire de la zone (notebook Limoges, tâche 2.4 : percentiles 1 et 99 du prix au m²
+# des ventes d'un seul logement, arrondis à la centaine).
 # Tant que SEUILS_VALIDES vaut False, le pipeline refuse de s'exécuter.
-SEUILS_VALIDES = False
+SEUILS_VALIDES = True
 TYPES = ["Appartement", "Maison"]
-PRIX_MIN = 10_000                 # à confirmer par l'EDA de Limoges
-SURFACE_MIN = 9                   # surface minimale légale d'un logement (m²), valable partout
-PIECES_MIN = 1                    # un logement à 0 pièce est une erreur de saisie, valable partout
-PRIX_M2_MIN, PRIX_M2_MAX = 300, 6_000   # PROVISOIRE : à fixer par l'EDA de Limoges (€/m²)
+PRIX_MIN = 10_000                 # en dessous : vente symbolique
+SURFACE_MIN = 9                   # surface minimale légale d'un logement (m²)
+PIECES_MIN = 1                    # un logement à 0 pièce est une erreur de saisie
+PRIX_M2_MIN, PRIX_M2_MAX = 600, 4_200   # Limoges : P1 = 600 €/m², P99 = 4 176 €/m² (notebook, 2.4)
 
 # Références des variables indicatrices : la modalité la plus fréquente de chaque type de bien
 # (choisie automatiquement) et la première année des données.
