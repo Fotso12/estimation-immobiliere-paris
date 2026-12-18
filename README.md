@@ -7,7 +7,20 @@ localisation et de l'année de vente.
 **Groupe** : [noms]
 **Cours** : Structuring & Management of a ML project
 
-## Accès rapide
+## Itération 2 (appartements) : accès direct
+| Contenu | Lien |
+|---|---|
+| Notebook de l'itération 2 (lecture sur GitHub) | [notebooks/Iteration_2_Appartements_Limoges.ipynb](notebooks/Iteration_2_Appartements_Limoges.ipynb) |
+| Notebook de l'itération 2 (lecture, affichage plus rapide) | [nbviewer](https://nbviewer.org/github/Fotso12/estimation-immobiliere-paris/blob/main/notebooks/Iteration_2_Appartements_Limoges.ipynb) |
+| Notebook de l'itération 2 (exécution dans Google Colab) | [Ouvrir dans Colab](https://colab.research.google.com/github/Fotso12/estimation-immobiliere-paris/blob/main/notebooks/Iteration_2_Appartements_Limoges.ipynb) |
+
+Où trouver les points clés dans le notebook :
+- **Préparation des données de l'itération 2** : parties 2, 3, 9.1 et 9.2
+- **Comparaison des modèles** (régression linéaire, gradient boosting, forêt aléatoire) : parties 5 et 6
+- **Améliorations étape par étape** (tableau `suivi`) : partie 9.3
+- **Entraînement, validation et test** du modèle retenu : partie 9.4
+
+## Accès rapide (itération 1)
 | Contenu | Lien |
 |---|---|
 | Notebook Limoges (lecture sur GitHub) | [notebooks/Projet_Estimation_Immobiliere_Limoges.ipynb](notebooks/Projet_Estimation_Immobiliere_Limoges.ipynb) |
